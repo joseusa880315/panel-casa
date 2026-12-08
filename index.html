@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa — Panel del día (Navidad)</title>
+  <meta name="description" content="Panel familiar navideño para ver la agenda del día, clima, notas, compras y noticias del mundo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="snow-dot s1"></span>
+    <span class="snow-dot s2"></span>
+    <span class="snow-dot s3"></span>
+    <span class="snow-dot s4"></span>
+    <span class="snow-dot s5"></span>
+    <span class="snow-dot s6"></span>
+  </div>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="season-banner" aria-label="Mensaje de temporada">
+      <div class="season-banner-left">
+        <span class="season-icon" aria-hidden="true">🎄</span>
+        <div>
+          <p class="season-banner-title">Feliz Navidad en casa</p>
+          <p class="season-banner-text">Que este día esté lleno de unión, paz y buenos momentos.</p>
+        </div>
+      </div>
+      <div class="season-garland" aria-hidden="true">
+        <span class="light l1"></span><span class="light l2"></span><span class="light l3"></span><span class="light l4"></span><span class="light l5"></span><span class="light l6"></span><span class="light l7"></span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4"/>
+            <path d="m8.5 4 1.2 2.2"/>
+            <path d="m15.5 4-1.2 2.2"/>
+            <path d="M7 10.5 12 5l5 5.5"/>
+            <path d="M6 15l6-6 6 6"/>
+            <path d="M5 20h14"/>
+            <path d="M9 20v-3h6v3"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-kicker">Panel familiar · Navidad</p>
+          <h1 class="brand-title">Nuestra casa</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="weather-widget" id="weatherWidget">
+          <button type="button" class="weather-main" id="weatherMainBtn" title="Cambiar ubicación del clima" aria-label="Cambiar ubicación del clima">
+            <div class="weather-icon" id="weatherIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M17.01 17.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M17.01 6.99l1.77-1.77"/></svg>
+            </div>
+            <div class="weather-text">
+              <p class="weather-temp" id="weatherTemp">--°</p>
+              <p class="weather-desc" id="weatherDesc">Cargando clima...</p>
+            </div>
+          </button>
+          <div class="weather-meta">
+            <p class="weather-location" id="weatherLocation">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-2px" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+              <span id="weatherLocationText">Configurar ubicación</span>
+            </p>
+            <p class="weather-extra" id="weatherExtra"></p>
+          </div>
+        </div>
+
+        <div class="clock-block">
+          <p class="clock-time" id="clockTime">--:--</p>
+          <p class="clock-date" id="clockDate">Cargando fecha...</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Weather location panel -->
+    <div class="location-panel" id="locationPanel" hidden>
+      <div class="location-panel-inner">
+        <div class="location-panel-head">
+          <div>
+            <p class="card-eyebrow">Clima</p>
+            <h3 class="location-title">Ubicación</h3>
+            <p class="location-sub">Busca tu ciudad para mostrar el clima local (datos de Open-Meteo).</p>
+          </div>
+          <button type="button" class="icon-btn" id="closeLocationBtn" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <form class="location-form" id="locationForm">
+          <label class="field" style="flex:1;min-width:0;">
+            <span class="field-label">Ciudad</span>
+            <input type="text" id="locationSearchInput" class="input" placeholder="Ej. Santo Domingo, Madrid, Ciudad de México..." />
+          </label>
+          <button type="submit" class="btn-primary btn-primary-compact">Buscar</button>
+        </form>
+        <div class="location-results" id="locationResults"></div>
+        <p class="location-hint">Tip: al elegir una ciudad, el clima se guardará en este navegador.</p>
+      </div>
+    </div>
+
+    <!-- Reminder toast area -->
+    <div class="reminder-toasts" id="reminderToasts" aria-live="assertive" aria-atomic="false"></div>
+
+    <main class="main-sections">
+      <!-- ROW 1: Agenda + Noticias -->
+      <div class="grid grid-main">
+        <!-- AGENDA -->
+        <section class="card card-agenda" aria-labelledby="agenda-title">
+          <div class="card-head">
+            <div class="card-head-left">
+              <span class="card-icon card-icon-sage" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <path d="M16 2v4M8 2v4M3 10h18"/>
+                  <path d="m9 16 2 2 4-5"/>
+                </svg>
+              </span>
+              <div>
+                <p class="card-eyebrow">Organización</p>
+                <h2 class="card-title" id="agenda-title">Agenda del día</h2>
+                <p class="card-sub" id="agendaSubtitle">Lo que tenemos programado para hoy.</p>
+              </div>
+            </div>
+            <div class="agenda-progress" id="agendaProgress">
+              <span class="progress-label" id="progressLabel">0/0</span>
+              <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+            </div>
+          </div>
+
+          <div class="people-bar">
+            <div class="people-bar-left">
+              <span class="people-label">Personas:</span>
+              <div class="people-pills" id="peoplePills">
+                <!-- rendered by JS -->
+              </div>
+            </div>
+            <button type="button" class="btn-ghost btn-ghost-small" id="addPersonBtn" title="Agregar persona">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Persona</span>
+            </button>
+          </div>
+
+          <form class="agenda-form" id="agendaForm" autocomplete="off">
+            <label class="field field-time">
+              <span class="field-label">Hora</span>
+              <input type="time" id="eventTime" class="input" required />
+            </label>
+            <label class="field field-person">
+              <span class="field-label">Persona</span>
+              <select id="eventPerson" class="input input-select"></select>
+            </label>
+            <div class="field field-remind">
+              <span class="field-label" id="remindLabel">Recordatorio</span>
+              <label class="toggle-wrap" title="Avisarme a esta hora" aria-labelledby="remindLabel">
+                <input type="checkbox" id="eventReminder" class="toggle-input" />
+                <span class="toggle-ui" aria-hidden="true"></span>
+                <span class="toggle-text">Avisarme</span>
+              </label>
+            </div>
+            <label class="field field-text">
+              <span class="field-label">¿Qué hay que hacer?</span>
+              <input type="text" id="eventText" class="input" placeholder="Ej. Cita médica, recoger a los niños..." maxlength="120" required />
+            </label>
+            <button type="submit" class="btn-primary agenda-submit">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Agregar</span>
+            </button>
+          </form>
+
+          <div class="agenda-filters">
+            <div class="filter-group" role="radiogroup" aria-label="Filtrar agenda">
+              <button type="button" class="filter-btn active" data-filter="today">Hoy</button>
+              <button type="button" class="filter-btn" data-filter="all">Todas</button>
+              <button type="button" class="filter-btn" data-filter="pending">Pendientes</button>
+              <button type="button" class="filter-btn" data-filter="done">Hechas</button>
+            </div>
+            <button type="button" class="btn-ghost" id="clearDoneBtn" title="Eliminar las tareas completadas de hoy">Limpiar hechas</button>
+          </div>
+
+          <ul class="agenda-list" id="agendaList" aria-live="polite" aria-label="Lista de actividades"></ul>
+
+          <div class="agenda-empty" id="agendaEmpty">
+            <div class="empty-illu" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="M9 14h6"/></svg>
+            </div>
+            <p class="empty-title">No hay nada agendado</p>
+            <p class="empty-text">Agrega la primera actividad del día usando el formulario de arriba.</p>
+          </div>
+        </section>
+
+        <!-- NOTICIAS -->
+        <section class="card card-news" aria-labelledby="news-title">
+          <div class="card-head card-head-news">
+            <div class="card-head-left">
+              <span class="card-icon card-icon-terracotta" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Z"/>
+                  <path d="M4 22a2 2 0 0 1-2-2V9h4"/>
+                  <path d="M10 6h8M10 10h8M10 14h5"/>
+                </svg>
+              </span>
+              <div>
+                <p class="card-eyebrow">Mundo</p>
+                <h2 class="card-title" id="news-title">Noticias relevantes</h2>
+                <p class="card-sub">Titulares de fuentes oficiales y de referencia internacional.</p>
+              </div>
+            </div>
+            <button type="button" class="btn-refresh" id="refreshNewsBtn" title="Actualizar noticias">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <path d="M21 3v6h-6"/>
+              </svg>
+              <span>Actualizar</span>
+            </button>
+          </div>
+
+          <div class="source-bar" id="sourceBar" aria-label="Fuentes de noticias"></div>
+
+          <div class="news-meta">
+            <p class="news-source-note" id="newsSourceNote">
+              <span class="dot-live" aria-hidden="true"></span>
+              <span id="newsSourceLabel">Selecciona una fuente</span>
+            </p>
+            <p class="news-updated" id="newsUpdated"></p>
+          </div>
+
+          <div class="news-list" id="newsList" aria-live="polite"></div>
+          <div class="news-status" id="newsStatus">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Cargando noticias...</p>
+          </div>
+          <div class="news-error" id="newsError" hidden>
+            <p class="news-error-title">No se pudieron cargar los titulares</p>
+            <p class="news-error-text" id="newsErrorText">Revisa tu conexión a internet o intenta con otra fuente.</p>
+            <a class="btn-secondary" id="newsErrorLink" href="#" target="_blank" rel="noopener noreferrer">Abrir fuente oficial</a>
+          </div>
+
+          <footer class="news-footer">
+            <p>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              Los titulares se obtienen de los canales RSS públicos de cada medio. El contenido pertenece a su fuente original.
+            </p>
+          </footer>
+        </section>
+      </div>
+
+      <!-- ROW 2: Compras + Notas + Recordatorios -->
+      <div class="grid grid-secondary">
+        <!-- LISTA DE COMPRAS -->
+        <section class="card card-shopping" aria-labelledby="shopping-title">
+          <div class="card-head card-head-compact">
+            <div class="card-head-left">
+              <span class="card-icon card-icon-sand" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+              </span>
+              <div>
+                <p class="card-eyebrow">Hogar</p>
+                <h2 class="card-title card-title-sm" id="shopping-title">Lista de compras</h2>
+              </div>
+            </div>
+            <span class="count-badge" id="shoppingCount">0</span>
+          </div>
+
+          <form class="inline-form" id="shoppingForm" autocomplete="off">
+            <label class="field sr-only" for="shoppingInput">Agregar artículo</label>
+            <input type="text" id="shoppingInput" class="input" placeholder="Ej. Leche, huevos, pan..." maxlength="80" />
+            <button type="submit" class="btn-primary btn-primary-compact">Agregar</button>
+          </form>
+
+          <ul class="checklist" id="shoppingList" aria-label="Lista de compras"></ul>
+          <div class="mini-empty" id="shoppingEmpty">No hay artículos en la lista.</div>
+          <div class="card-foot card-foot-shopping">
+            <p class="shopping-summary" id="shoppingSummary">0 pendientes</p>
+            <div class="card-foot-actions">
+              <button type="button" class="btn-ghost" id="clearBoughtBtn">Limpiar comprados</button>
+              <button type="button" class="btn-secondary btn-small" id="finishShoppingBtn">Finalizar compra</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- NOTAS COMPARTIDAS -->
+        <section class="card card-notes" aria-labelledby="notes-title">
+          <div class="card-head card-head-compact">
+            <div class="card-head-left">
+              <span class="card-icon card-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+                </svg>
+              </span>
+              <div>
+                <p class="card-eyebrow">En casa</p>
+                <h2 class="card-title card-title-sm" id="notes-title">Notas de la casa</h2>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost btn-ghost-small" id="addNoteBtn">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Nueva nota</span>
+            </button>
+          </div>
+
+          <div class="notes-list" id="notesList"></div>
+          <div class="mini-empty" id="notesEmpty">No hay notas. Agrega una para compartir avisos en casa.</div>
+        </section>
+
+        <!-- RECORDATORIOS -->
+        <section class="card card-reminders" aria-labelledby="reminders-title">
+          <div class="card-head card-head-compact">
+            <div class="card-head-left">
+              <span class="card-icon card-icon-rose" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 7-3 7h18s-3 0-3-7"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                  <path d="M12 2v1"/>
+                </svg>
+              </span>
+              <div>
+                <p class="card-eyebrow">Avisos</p>
+                <h2 class="card-title card-title-sm" id="reminders-title">Recordatorios</h2>
+              </div>
+            </div>
+            <div class="reminder-status" id="reminderStatus">
+              <span class="reminder-status-dot" id="reminderStatusDot"></span>
+              <span id="reminderStatusText">Activos</span>
+            </div>
+          </div>
+
+          <p class="reminders-hint">Los recordatorios se activan cuando llega la hora de una actividad marcada con "Avisarme". Mantén este panel abierto para recibirlos.</p>
+
+          <div class="reminder-permission" id="reminderPermission">
+            <div class="reminder-permission-text">
+              <p class="reminder-permission-title">Notificaciones del navegador</p>
+              <p class="reminder-permission-sub" id="notificationStateText">Permite notificaciones para avisarte aunque estés en otra pestaña.</p>
+            </div>
+            <button type="button" class="btn-secondary btn-small" id="enableNotificationsBtn">Activar</button>
+          </div>
+
+          <div class="reminders-next">
+            <p class="reminders-next-label">Próximos avisos de hoy</p>
+            <ul class="reminders-list" id="remindersList"></ul>
+            <div class="mini-empty" id="remindersEmpty">No hay recordatorios pendientes para hoy.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>🎄 Hecho para el hogar · Navidad <span id="footerDate"></span> · <span class="footer-note">Los datos se guardan en este navegador</span></p>
+    </footer>
+  </div>
+
+  <!-- Modal simple para persona / nota -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Modal</h3>
+        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
