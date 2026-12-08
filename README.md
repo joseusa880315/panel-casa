@@ -51,6 +51,7 @@ La sección de noticias usa los RSS públicos de estas fuentes:
 | ONU Noticias | Fuente oficial (Naciones Unidas) | https://news.un.org/es/ | https://news.un.org/feed/subscribe/es/news/all/rss.xml |
 | BBC Mundo | Medio público internacional | https://www.bbc.com/mundo | https://feeds.bbci.co.uk/mundo/rss.xml |
 | DW Español | Medio público internacional (Alemania) | https://www.dw.com/es/ | https://rss.dw.com/xml/rss-sp-all |
+| Granma | Medio oficial (Cuba) | https://www.granma.cu/ | https://www.granma.cu/feed |
 | Cubadebate (Noticias) | Medio | http://www.cubadebate.cu/categoria/noticias/ | http://www.cubadebate.cu/categoria/noticias/feed/ |
 | BBC World | Medio público internacional (inglés) | https://www.bbc.com/news/world | https://feeds.bbci.co.uk/news/world/rss.xml |
 | NYT World | Medio de referencia internacional (inglés) | https://www.nytimes.com/section/world | https://rss.nytimes.com/services/xml/rss/nyt/World.xml |

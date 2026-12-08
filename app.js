@@ -1197,6 +1197,7 @@
     { id: 'un-es', name: 'ONU Noticias', shortName: 'ONU', country: 'Internacional', type: 'Oficial', url: 'https://news.un.org/es/', feed: 'https://news.un.org/feed/subscribe/es/news/all/rss.xml', note: 'Organización de las Naciones Unidas (fuente oficial).' },
     { id: 'bbc-mundo', name: 'BBC Mundo', shortName: 'BBC Mundo', country: 'Reino Unido', type: 'Medio público', url: 'https://www.bbc.com/mundo', feed: 'https://feeds.bbci.co.uk/mundo/rss.xml', note: 'Servicio público internacional de la BBC.' },
     { id: 'dw-es', name: 'DW Español', shortName: 'DW', country: 'Alemania', type: 'Medio público', url: 'https://www.dw.com/es/', feed: 'https://rss.dw.com/xml/rss-sp-all', note: 'Deutsche Welle, medio público internacional de Alemania.' },
+    { id: 'granma', name: 'Granma', shortName: 'Granma', country: 'Cuba', type: 'Medio oficial', url: 'https://www.granma.cu/', feed: 'https://www.granma.cu/feed', note: 'Granma, órgano oficial del Partido Comunista de Cuba.' },
     { id: 'cubadebate', name: 'Cubadebate', shortName: 'Cubadebate', country: 'Cuba', type: 'Medio', url: 'http://www.cubadebate.cu/categoria/noticias/', feed: 'http://www.cubadebate.cu/categoria/noticias/feed/', note: 'Cubadebate, sección de noticias.' },
     { id: 'bbc-world', name: 'BBC World', shortName: 'BBC World', country: 'UK', type: 'Public media', url: 'https://www.bbc.com/news/world', feed: 'https://feeds.bbci.co.uk/news/world/rss.xml', note: 'BBC international public news service (English).' },
     { id: 'nyt-world', name: 'NYT World', shortName: 'NYT', country: 'EE. UU.', type: 'Medio de referencia', url: 'https://www.nytimes.com/section/world', feed: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml', note: 'The New York Times, sección internacional (English).' }
@@ -1295,7 +1296,7 @@
     let items = Array.from(doc.querySelectorAll('item'));
     let isAtom = false;
     if (items.length === 0) { items = Array.from(doc.getElementsByTagName('entry')); isAtom = true; }
-    return items.slice(0, 8).map(item => {
+    return items.slice(0, 10).map(item => {
       const get = (tag) => { const el = item.querySelector(tag); return el ? (el.textContent || '').trim() : ''; };
       let title = get('title');
       let link = '';
