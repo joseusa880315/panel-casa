@@ -2,8 +2,8 @@
    Base & tokens (Tema Navidad)
    =========================== */
 :root {
-  --bg: #F6F1E8;
-  --bg-warm: #F2EBE1;
+  --bg: #FAF3F1;
+  --bg-warm: #F3F8F4;
   --surface: #FFFDFB;
   --surface-alt: #FBF7F2;
   --ink: #2A2A28;
@@ -48,13 +48,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* Background */
 .page-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background:
-  radial-gradient(ellipse 900px 500px at 10% -10%, rgba(224, 90, 90, 0.16), transparent 60%),
-  radial-gradient(ellipse 700px 420px at 90% 0%, rgba(63, 154, 108, 0.20), transparent 60%),
-  radial-gradient(ellipse 500px 300px at 50% 100%, rgba(226, 180, 90, 0.12), transparent 65%),
-  linear-gradient(180deg, #FBF7F1 0%, #F5EFE6 100%); }
+  radial-gradient(ellipse 900px 520px at 8% -8%, rgba(220, 60, 60, 0.28), transparent 60%),
+  radial-gradient(ellipse 800px 460px at 92% 0%, rgba(34, 140, 84, 0.30), transparent 60%),
+  radial-gradient(ellipse 600px 320px at 50% 100%, rgba(235, 190, 70, 0.22), transparent 65%),
+  linear-gradient(180deg, #FDF5F2 0%, #F3F8F4 100%); }
 .blob { position: absolute; border-radius: 50%; filter: blur(1px); }
-.blob-a { width: min(520px, 50vw); height: min(520px, 50vw); top: -120px; right: -80px; background: radial-gradient(circle at 30% 30%, #FBE3E1 0%, #FBE3E100 72%); }
-.blob-b { width: min(420px, 44vw); height: min(420px, 44vw); bottom: 10%; left: -100px; background: radial-gradient(circle at 70% 40%, #DFF1E7 0%, #DFF1E700 72%); }
+.blob-a { width: min(520px, 50vw); height: min(520px, 50vw); top: -120px; right: -80px; background: radial-gradient(circle at 30% 30%, #F7CACA 0%, #F7CACA00 72%); }
+.blob-b { width: min(420px, 44vw); height: min(420px, 44vw); bottom: 10%; left: -100px; background: radial-gradient(circle at 70% 40%, #CFEAD8 0%, #CFEAD800 72%); }
 .snow-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.9); box-shadow: 0 0 0 4px rgba(255,255,255,0.25); }
 .snow-dot.s1 { top: 10%; left: 8%; width: 5px; height: 5px; }
 .snow-dot.s2 { top: 18%; left: 32%; width: 7px; height: 7px; }
