@@ -60,8 +60,21 @@ Los titulares y enlaces pertenecen a sus respectivas fuentes. El panel solo los 
 
 ## Dónde se guardan los datos
 
-- Agenda, personas, compras, notas, ubicación del clima y recordatorios notificados se guardan en `localStorage` del navegador en este equipo.
-- No se envían a ningún servidor.
+- Por defecto: agenda, personas, compras, notas, chat, ubicación del clima y recordatorios se guardan en `localStorage` del navegador en ese dispositivo.
+- **Chat y lista de compras pueden sincronizarse entre dispositivos** si configuras Firebase en `firebase-config.js`.
+
+## Sincronizar Chat y Compras entre dispositivos (Firebase)
+
+1. Crea un proyecto en https://console.firebase.google.com/ (gratis).
+2. Agrega una app Web y copia la configuración en `firebase-config.js`.
+3. En **Build > Realtime Database** crea una base de datos.
+4. En **Rules** (para uso familiar) puedes usar:
+   ```json
+   { "rules": { ".read": true, ".write": true } }
+   ```
+5. Sube los cambios a GitHub y abre el enlace en tus dispositivos.
+
+Cuando la configuración es válida, el chat y la lista de compras se sincronizan en tiempo real.
 
 ## Estructura
 

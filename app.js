@@ -87,6 +87,44 @@
   function saveJSON(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 
   // --------------------------------------------------
+  // Sync (Firebase Realtime Database) opcional
+  // --------------------------------------------------
+  let db = null;
+  let syncEnabled = false;
+
+  function hasRealFirebaseConfig() {
+    const c = window.FIREBASE_CONFIG || {};
+    return c.apiKey && !String(c.apiKey).includes('PEGA_AQUI') && c.databaseURL && !String(c.databaseURL).includes('PEGA_AQUI');
+  }
+
+  function initSync() {
+    try {
+      if (!hasRealFirebaseConfig()) return false;
+      if (!window.firebase) return false;
+      if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+      db = firebase.database();
+      syncEnabled = true;
+      return true;
+    } catch (err) {
+      console.warn('[Sync] No se pudo iniciar Firebase:', err);
+      syncEnabled = false;
+      db = null;
+      return false;
+    }
+  }
+
+  function setSyncStatus() {
+    const note = document.querySelector('.chat-note');
+    if (!note) return;
+    if (syncEnabled) {
+      note.textContent = 'Chat sincronizado en tiempo real entre dispositivos (Firebase).';
+      note.style.color = '#5F7F67';
+    } else {
+      note.textContent = 'Nota: este chat se guarda en este navegador/dispositivo. Para verlo en otros dispositivos hay que configurar Firebase en firebase-config.js.';
+    }
+  }
+
+  // --------------------------------------------------
   // Reloj
   // --------------------------------------------------
   function startClock() {
@@ -570,14 +608,34 @@
   // Lista de compras
   // --------------------------------------------------
   let shoppingItems = [];
+  let shoppingRef = null;
 
-  function loadShopping() {
-    const list = loadJSON(STORAGE.shopping, []);
-    shoppingItems = Array.isArray(list) ? list.filter(x => x && typeof x.id === 'string' && typeof x.text === 'string').map(x => ({
+  function normalizeShopping(list) {
+    return Array.isArray(list) ? list.filter(x => x && typeof x.id === 'string' && typeof x.text === 'string').map(x => ({
       id: x.id, text: String(x.text).slice(0, 80), done: !!x.done, createdAt: x.createdAt || Date.now()
     })) : [];
   }
-  function saveShopping() { saveJSON(STORAGE.shopping, shoppingItems); }
+
+  function loadShopping() {
+    shoppingItems = normalizeShopping(loadJSON(STORAGE.shopping, []));
+  }
+  function saveShopping() {
+    saveJSON(STORAGE.shopping, shoppingItems);
+    if (syncEnabled && shoppingRef) {
+      shoppingRef.set(shoppingItems).catch((err) => console.warn('[Sync] shopping save error:', err));
+    }
+  }
+
+  function bindShoppingSync() {
+    if (!syncEnabled || !db) return;
+    shoppingRef = db.ref('panel/shopping');
+    shoppingRef.on('value', (snap) => {
+      const val = snap.val();
+      shoppingItems = normalizeShopping(Array.isArray(val) ? val : (val ? Object.values(val) : []));
+      saveJSON(STORAGE.shopping, shoppingItems);
+      renderShopping();
+    });
+  }
 
   function renderShopping() {
     const list = $('shoppingList');
@@ -1418,17 +1476,38 @@
   // Chat
   // --------------------------------------------------
   let chatMessages = [];
+  let chatRef = null;
 
-  function loadChat() {
-    const list = loadJSON(STORAGE.chat, []);
-    chatMessages = Array.isArray(list) ? list.filter(m => m && typeof m.id === 'string' && typeof m.text === 'string').map(m => ({
+  function normalizeChat(list) {
+    const arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.values(list) : []);
+    return arr.filter(m => m && typeof m.id === 'string' && typeof m.text === 'string').map(m => ({
       id: m.id,
       text: String(m.text).slice(0, 300),
       personId: ensurePersonExists(m.personId || ''),
       createdAt: m.createdAt || Date.now()
-    })) : [];
+    })).sort((a,b) => (a.createdAt||0) - (b.createdAt||0)).slice(-100);
   }
-  function saveChat() { saveJSON(STORAGE.chat, chatMessages); }
+
+  function loadChat() {
+    chatMessages = normalizeChat(loadJSON(STORAGE.chat, []));
+  }
+  function saveChat() {
+    saveJSON(STORAGE.chat, chatMessages);
+    if (syncEnabled && chatRef) {
+      chatRef.set(chatMessages).catch((err) => console.warn('[Sync] chat save error:', err));
+    }
+  }
+
+  function bindChatSync() {
+    if (!syncEnabled || !db) return;
+    chatRef = db.ref('panel/chat');
+    chatRef.on('value', (snap) => {
+      const val = snap.val();
+      chatMessages = normalizeChat(val);
+      saveJSON(STORAGE.chat, chatMessages);
+      renderChat();
+    });
+  }
 
   function renderChat() {
     const list = $('chatMessages');
@@ -1545,6 +1624,7 @@
   function init() {
     initSnow();
     startClock();
+    initSync();
     loadPeople();
     loadFilter();
     loadEvents();
@@ -1569,6 +1649,9 @@
     renderNotes();
     renderReminders();
     renderChat();
+    setSyncStatus();
+    bindShoppingSync();
+    bindChatSync();
     renderSourceBar();
     loadNewsForCurrentSource();
     fetchWeather();
