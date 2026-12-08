@@ -254,7 +254,7 @@
         </section>
       </div>
 
-      <!-- ROW 2: Compras + Notas + Recordatorios -->
+      <!-- ROW 2: Compras + Notas + Recordatorios + Chat -->
       <div class="grid grid-secondary">
         <!-- LISTA DE COMPRAS -->
         <section class="card card-shopping" aria-labelledby="shopping-title">
@@ -353,6 +353,40 @@
             <ul class="reminders-list" id="remindersList"></ul>
             <div class="mini-empty" id="remindersEmpty">No hay recordatorios pendientes para hoy.</div>
           </div>
+        </section>
+
+        <!-- CHAT -->
+        <section class="card card-chat" aria-labelledby="chat-title">
+          <div class="card-head card-head-compact">
+            <div class="card-head-left">
+              <span class="card-icon card-icon-sage" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+              </span>
+              <div>
+                <p class="card-eyebrow">Comunicación</p>
+                <h2 class="card-title card-title-sm" id="chat-title">Chat de la casa</h2>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost btn-ghost-small" id="clearChatBtn" title="Borrar mensajes">Limpiar</button>
+          </div>
+
+          <div class="chat-messages" id="chatMessages" aria-live="polite" aria-label="Mensajes del chat"></div>
+          <div class="mini-empty" id="chatEmpty">No hay mensajes todavía. Escribe el primero.</div>
+
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <label class="field chat-person-field">
+              <span class="field-label">Quién escribe</span>
+              <select id="chatPerson" class="input input-select"></select>
+            </label>
+            <label class="field chat-input-field">
+              <span class="field-label">Mensaje</span>
+              <input type="text" id="chatInput" class="input" placeholder="Escribe un mensaje..." maxlength="300" required />
+            </label>
+            <button type="submit" class="btn-primary chat-send-btn">Enviar</button>
+          </form>
+          <p class="chat-note">Nota: este chat se guarda en este navegador/dispositivo. Para chat compartido entre dispositivos hace falta conectar un servicio en tiempo real.</p>
         </section>
       </div>
     </main>

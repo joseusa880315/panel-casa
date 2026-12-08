@@ -21,7 +21,8 @@
     shopping: 'casa-dashboard-shopping-v1',
     notes: 'casa-dashboard-notes-v1',
     weather: 'casa-dashboard-weather-location-v1',
-    notified: 'casa-dashboard-notified-v1'
+    notified: 'casa-dashboard-notified-v1',
+    chat: 'casa-dashboard-chat-v1'
   };
 
   const $ = (id) => document.getElementById(id);
@@ -167,6 +168,14 @@
     // Default select to current selected person if specific, else first
     if (selectedPersonId !== 'all' && people.some(p => p.id === selectedPersonId)) {
       select.value = selectedPersonId;
+    }
+    // Keep chat person selector in sync
+    const chatSelect = $('chatPerson');
+    if (chatSelect) {
+      const current = chatSelect.value;
+      chatSelect.innerHTML = people.map(p => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`).join('');
+      if (current && people.some(p => p.id === current)) chatSelect.value = current;
+      else if (selectedPersonId !== 'all' && people.some(p => p.id === selectedPersonId)) chatSelect.value = selectedPersonId;
     }
 
     // Bind pill clicks
@@ -1405,6 +1414,95 @@
   }
 
   // --------------------------------------------------
+  // Chat
+  // --------------------------------------------------
+  let chatMessages = [];
+
+  function loadChat() {
+    const list = loadJSON(STORAGE.chat, []);
+    chatMessages = Array.isArray(list) ? list.filter(m => m && typeof m.id === 'string' && typeof m.text === 'string').map(m => ({
+      id: m.id,
+      text: String(m.text).slice(0, 300),
+      personId: ensurePersonExists(m.personId || ''),
+      createdAt: m.createdAt || Date.now()
+    })) : [];
+  }
+  function saveChat() { saveJSON(STORAGE.chat, chatMessages); }
+
+  function renderChat() {
+    const list = $('chatMessages');
+    const empty = $('chatEmpty');
+    const personSelect = $('chatPerson');
+    if (!list || !empty) return;
+
+    if (personSelect) {
+      const current = personSelect.value;
+      personSelect.innerHTML = people.map(p => `<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}</option>`).join('');
+      if (current && people.some(p => p.id === current)) personSelect.value = current;
+      else if (selectedPersonId !== 'all' && people.some(p => p.id === selectedPersonId)) personSelect.value = selectedPersonId;
+    }
+
+    if (chatMessages.length === 0) {
+      list.innerHTML = '';
+      empty.classList.add('show');
+      return;
+    }
+    empty.classList.remove('show');
+    const sorted = chatMessages.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    list.innerHTML = sorted.map(msg => {
+      const pName = personName(msg.personId);
+      const pColor = personColor(msg.personId);
+      const time = formatDateTime(new Date(msg.createdAt || Date.now()));
+      return `
+        <div class="chat-msg">
+          <div class="chat-msg-head">
+            <span class="chat-author"><span class="person-dot" style="background:${escapeHTML(pColor)}"></span>${escapeHTML(pName)}</span>
+            <span class="chat-time">${escapeHTML(time)}</span>
+          </div>
+          <p class="chat-text">${escapeHTML(msg.text)}</p>
+        </div>`;
+    }).join('');
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function bindChat() {
+    const form = $('chatForm');
+    const input = $('chatInput');
+    const personSelect = $('chatPerson');
+    const clearBtn = $('clearChatBtn');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      chatMessages.push({
+        id: uid(),
+        text: text.slice(0, 300),
+        personId: ensurePersonExists(personSelect.value),
+        createdAt: Date.now()
+      });
+      // keep last 100 messages
+      if (chatMessages.length > 100) chatMessages = chatMessages.slice(-100);
+      saveChat();
+      renderChat();
+      input.value = '';
+      input.focus();
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        if (chatMessages.length === 0) return;
+        const ok = confirm('¿Borrar todos los mensajes del chat en este dispositivo?');
+        if (!ok) return;
+        chatMessages = [];
+        saveChat();
+        renderChat();
+      });
+    }
+  }
+
+  // --------------------------------------------------
   // Nieve (efecto navideño)
   // --------------------------------------------------
   function initSnow() {
@@ -1453,6 +1551,7 @@
     loadNotes();
     loadNotified();
     loadWeatherLocation();
+    loadChat();
 
     bindModal();
     bindAgenda();
@@ -1461,12 +1560,14 @@
     bindReminders();
     bindWeather();
     bindNews();
+    bindChat();
 
     renderPeople();
     renderAgenda();
     renderShopping();
     renderNotes();
     renderReminders();
+    renderChat();
     renderSourceBar();
     loadNewsForCurrentSource();
     fetchWeather();
