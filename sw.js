@@ -1,4 +1,4 @@
-const CACHE_NAME = 'panel-casa-v5';
+const CACHE_NAME = 'panel-casa-v6';
 const ASSETS = [
   './',
   './index.html',
