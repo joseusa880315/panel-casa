@@ -9,11 +9,12 @@
 // Cuando pegues tu config real, la sincronización se activará automáticamente.
 
 window.FIREBASE_CONFIG = {
-  apiKey: "PEGA_AQUI_TU_API_KEY",
-  authDomain: "PEGA_AQUI_TU_AUTH_DOMAIN",
-  databaseURL: "PEGA_AQUI_TU_DATABASE_URL",
-  projectId: "PEGA_AQUI_TU_PROJECT_ID",
-  storageBucket: "PEGA_AQUI_TU_STORAGE_BUCKET",
-  messagingSenderId: "PEGA_AQUI_TU_MESSAGING_SENDER_ID",
-  appId: "PEGA_AQUI_TU_APP_ID"
+  apiKey: "AIzaSyB6p7xGgocIcniBDb_xZ-4ssBK7DlGVi-Q",
+  authDomain: "panel-casa-8387f.firebaseapp.com",
+  databaseURL: "https://panel-casa-8387f-default-rtdb.firebaseio.com",
+  projectId: "panel-casa-8387f",
+  storageBucket: "panel-casa-8387f.firebasestorage.app",
+  messagingSenderId: "260330601288",
+  appId: "1:233809610284:web:532bd575a35e83deb93389",
+  measurementId: "G-MW7Q9BE49Z"
 };
