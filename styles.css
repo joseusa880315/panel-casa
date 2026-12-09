@@ -48,13 +48,13 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* Background */
 .page-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background:
-  radial-gradient(ellipse 900px 520px at 8% -8%, rgba(220, 60, 60, 0.28), transparent 60%),
-  radial-gradient(ellipse 800px 460px at 92% 0%, rgba(34, 140, 84, 0.30), transparent 60%),
-  radial-gradient(ellipse 600px 320px at 50% 100%, rgba(235, 190, 70, 0.22), transparent 65%),
-  linear-gradient(180deg, #FDF5F2 0%, #F3F8F4 100%); }
+  radial-gradient(ellipse 900px 520px at 10% -10%, rgba(210, 50, 50, 0.34), transparent 58%),
+  radial-gradient(ellipse 800px 460px at 90% 0%, rgba(30, 135, 75, 0.36), transparent 58%),
+  radial-gradient(ellipse 700px 360px at 50% 100%, rgba(210, 50, 50, 0.14), transparent 65%),
+  linear-gradient(135deg, #FBECEC 0%, #F6FAF6 45%, #EAF5EE 100%); }
 .blob { position: absolute; border-radius: 50%; filter: blur(1px); }
-.blob-a { width: min(520px, 50vw); height: min(520px, 50vw); top: -120px; right: -80px; background: radial-gradient(circle at 30% 30%, #F7CACA 0%, #F7CACA00 72%); }
-.blob-b { width: min(420px, 44vw); height: min(420px, 44vw); bottom: 10%; left: -100px; background: radial-gradient(circle at 70% 40%, #CFEAD8 0%, #CFEAD800 72%); }
+.blob-a { width: min(520px, 50vw); height: min(520px, 50vw); top: -120px; right: -80px; background: radial-gradient(circle at 30% 30%, #F3BABA 0%, #F3BABA00 72%); }
+.blob-b { width: min(420px, 44vw); height: min(420px, 44vw); bottom: 10%; left: -100px; background: radial-gradient(circle at 70% 40%, #BFE3C9 0%, #BFE3C900 72%); }
 .snow-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.9); box-shadow: 0 0 0 4px rgba(255,255,255,0.25); }
 .snow-dot.s1 { top: 10%; left: 8%; width: 5px; height: 5px; }
 .snow-dot.s2 { top: 18%; left: 32%; width: 7px; height: 7px; }
@@ -510,3 +510,6 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: ver
 @media (max-width: 640px) {
   .user-chip { width: 100%; justify-content: space-between; }
 }
+.auth-switch { font-size: 13px; color: var(--ink-muted); text-align: center; margin-top: 4px; }
+.auth-link { color: #B84545; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.auth-link:hover { color: #8F3333; }

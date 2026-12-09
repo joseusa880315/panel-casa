@@ -1709,23 +1709,21 @@
   }
 
   function bindAuthUI() {
-    const tabLogin = $('authTabLogin');
-    const tabSignup = $('authTabSignup');
     const loginForm = $('loginForm');
     const signupForm = $('signupForm');
+    const goToSignup = $('goToSignup');
+    const goToLogin = $('goToLogin');
 
     function showTab(tab) {
       const isLogin = tab === 'login';
-      tabLogin.classList.toggle('active', isLogin);
-      tabSignup.classList.toggle('active', !isLogin);
       loginForm.hidden = !isLogin;
       signupForm.hidden = isLogin;
       setAuthError('loginError', '');
       setAuthError('signupError', '');
     }
 
-    tabLogin.addEventListener('click', () => showTab('login'));
-    tabSignup.addEventListener('click', () => showTab('signup'));
+    if (goToSignup) goToSignup.addEventListener('click', () => showTab('signup'));
+    if (goToLogin) goToLogin.addEventListener('click', () => showTab('login'));
     loginForm.addEventListener('submit', handleLogin);
     signupForm.addEventListener('submit', handleSignup);
     $('logoutBtn').addEventListener('click', handleLogout);

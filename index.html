@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Casa — Panel del día (Navidad)</title>
   <meta name="description" content="Panel familiar navideño para ver la agenda del día, clima, notas, compras y noticias del mundo." />
-  <meta name="theme-color" content="#3F9A6C" />
+  <meta name="theme-color" content="#D23A3A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Casa" />
@@ -42,14 +42,9 @@
         </div>
       </div>
 
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="authTabLogin" data-auth-tab="login">Entrar</button>
-        <button type="button" class="auth-tab" id="authTabSignup" data-auth-tab="signup">Crear cuenta</button>
-      </div>
-
       <form class="auth-form" id="loginForm">
-        <p class="auth-title">Iniciar sesión</p>
-        <p class="auth-sub">Entra para ver el panel de la casa.</p>
+        <p class="auth-title">Entrar</p>
+        <p class="auth-sub">Inicia sesión para acceder al panel de la casa.</p>
         <label class="field">
           <span class="field-label">Correo</span>
           <input type="email" id="loginEmail" class="input" placeholder="tucorreo@ejemplo.com" required />
@@ -60,11 +55,12 @@
         </label>
         <p class="auth-error" id="loginError" aria-live="polite"></p>
         <button type="submit" class="btn-primary auth-submit">Entrar</button>
+        <p class="auth-switch">¿No tienes cuenta? <button type="button" class="auth-link" id="goToSignup">Crear cuenta</button></p>
       </form>
 
       <form class="auth-form" id="signupForm" hidden>
         <p class="auth-title">Crear cuenta</p>
-        <p class="auth-sub">Crea tu usuario para entrar al panel.</p>
+        <p class="auth-sub">Regístrate para poder entrar al panel.</p>
         <label class="field">
           <span class="field-label">Nombre</span>
           <input type="text" id="signupName" class="input" placeholder="Ej. Ana" maxlength="40" required />
@@ -79,6 +75,7 @@
         </label>
         <p class="auth-error" id="signupError" aria-live="polite"></p>
         <button type="submit" class="btn-primary auth-submit">Crear cuenta</button>
+        <p class="auth-switch">¿Ya tienes cuenta? <button type="button" class="auth-link" id="goToLogin">Entrar</button></p>
       </form>
 
       <p class="auth-note">Tus datos de acceso se gestionan con Firebase Authentication.</p>
