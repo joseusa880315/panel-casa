@@ -30,7 +30,62 @@
   </div>
   <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
 
-  <div class="app">
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+        </div>
+        <div>
+          <p class="brand-kicker">Panel familiar</p>
+          <h1 class="brand-title">Mi Casa</h1>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="authTabLogin" data-auth-tab="login">Entrar</button>
+        <button type="button" class="auth-tab" id="authTabSignup" data-auth-tab="signup">Crear cuenta</button>
+      </div>
+
+      <form class="auth-form" id="loginForm">
+        <p class="auth-title">Iniciar sesión</p>
+        <p class="auth-sub">Entra para ver el panel de la casa.</p>
+        <label class="field">
+          <span class="field-label">Correo</span>
+          <input type="email" id="loginEmail" class="input" placeholder="tucorreo@ejemplo.com" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Contraseña</span>
+          <input type="password" id="loginPassword" class="input" placeholder="Tu contraseña" required />
+        </label>
+        <p class="auth-error" id="loginError" aria-live="polite"></p>
+        <button type="submit" class="btn-primary auth-submit">Entrar</button>
+      </form>
+
+      <form class="auth-form" id="signupForm" hidden>
+        <p class="auth-title">Crear cuenta</p>
+        <p class="auth-sub">Crea tu usuario para entrar al panel.</p>
+        <label class="field">
+          <span class="field-label">Nombre</span>
+          <input type="text" id="signupName" class="input" placeholder="Ej. Ana" maxlength="40" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Correo</span>
+          <input type="email" id="signupEmail" class="input" placeholder="tucorreo@ejemplo.com" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Contraseña</span>
+          <input type="password" id="signupPassword" class="input" placeholder="Mínimo 6 caracteres" minlength="6" required />
+        </label>
+        <p class="auth-error" id="signupError" aria-live="polite"></p>
+        <button type="submit" class="btn-primary auth-submit">Crear cuenta</button>
+      </form>
+
+      <p class="auth-note">Tus datos de acceso se gestionan con Firebase Authentication.</p>
+    </div>
+  </div>
+
+  <div class="app" id="appShell" hidden>
     <div class="season-banner" aria-label="Mensaje de temporada">
       <div class="season-banner-left">
         <span class="season-icon" aria-hidden="true">🎄</span>
@@ -86,6 +141,10 @@
         <div class="clock-block">
           <p class="clock-time" id="clockTime">--:--</p>
           <p class="clock-date" id="clockDate">Cargando fecha...</p>
+        </div>
+        <div class="user-chip" id="userChip">
+          <span class="user-chip-name" id="userChipName">Usuario</span>
+          <button type="button" class="btn-ghost btn-ghost-small" id="logoutBtn">Salir</button>
         </div>
       </div>
     </header>
@@ -419,6 +478,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="app.js"></script>
   <script>

@@ -1619,12 +1619,122 @@
   }
 
   // --------------------------------------------------
-  // Init
+  // Auth (Firebase Authentication)
   // --------------------------------------------------
-  function init() {
-    initSnow();
+  let currentUser = null;
+  let dashboardStarted = false;
+
+  function showAuth() {
+    $('authScreen').hidden = false;
+    $('appShell').hidden = true;
+  }
+  function showApp() {
+    $('authScreen').hidden = true;
+    $('appShell').hidden = false;
+  }
+
+  function setAuthError(id, msg) {
+    const el = $(id);
+    if (el) el.textContent = msg || '';
+  }
+
+  function friendlyAuthError(err) {
+    const code = err && err.code ? err.code : '';
+    const map = {
+      'auth/invalid-email': 'El correo no es válido.',
+      'auth/missing-password': 'Escribe la contraseña.',
+      'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+      'auth/user-not-found': 'No existe una cuenta con ese correo.',
+      'auth/wrong-password': 'Contraseña incorrecta.',
+      'auth/email-already-in-use': 'Ese correo ya tiene una cuenta.',
+      'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+      'auth/network-request-failed': 'Error de red. Revisa tu conexión.',
+      'auth/too-many-requests': 'Demasiados intentos. Espera un momento y vuelve a intentar.'
+    };
+    return map[code] || 'No se pudo completar la acción. Intenta de nuevo.';
+  }
+
+  function updateUserChip() {
+    const name = (currentUser && (currentUser.displayName || currentUser.email)) || 'Usuario';
+    const el = $('userChipName');
+    if (el) el.textContent = name;
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    setAuthError('signupError', '');
+    if (!syncEnabled || !firebase.auth) {
+      setAuthError('signupError', 'Falta configurar Firebase para usar cuentas.');
+      return;
+    }
+    const name = $('signupName').value.trim();
+    const email = $('signupEmail').value.trim();
+    const password = $('signupPassword').value;
+    try {
+      const cred = await firebase.auth().createUserWithEmailAndPassword(email, password);
+      if (cred.user && name) {
+        await cred.user.updateProfile({ displayName: name });
+      }
+      $('signupForm').reset();
+    } catch (err) {
+      console.warn('[Auth] signup error:', err);
+      setAuthError('signupError', friendlyAuthError(err));
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    setAuthError('loginError', '');
+    if (!syncEnabled || !firebase.auth) {
+      setAuthError('loginError', 'Falta configurar Firebase para usar cuentas.');
+      return;
+    }
+    const email = $('loginEmail').value.trim();
+    const password = $('loginPassword').value;
+    try {
+      await firebase.auth().signInWithEmailAndPassword(email, password);
+      $('loginForm').reset();
+    } catch (err) {
+      console.warn('[Auth] login error:', err);
+      setAuthError('loginError', friendlyAuthError(err));
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      if (firebase.auth) await firebase.auth().signOut();
+    } catch (err) {
+      console.warn('[Auth] logout error:', err);
+    }
+  }
+
+  function bindAuthUI() {
+    const tabLogin = $('authTabLogin');
+    const tabSignup = $('authTabSignup');
+    const loginForm = $('loginForm');
+    const signupForm = $('signupForm');
+
+    function showTab(tab) {
+      const isLogin = tab === 'login';
+      tabLogin.classList.toggle('active', isLogin);
+      tabSignup.classList.toggle('active', !isLogin);
+      loginForm.hidden = !isLogin;
+      signupForm.hidden = isLogin;
+      setAuthError('loginError', '');
+      setAuthError('signupError', '');
+    }
+
+    tabLogin.addEventListener('click', () => showTab('login'));
+    tabSignup.addEventListener('click', () => showTab('signup'));
+    loginForm.addEventListener('submit', handleLogin);
+    signupForm.addEventListener('submit', handleSignup);
+    $('logoutBtn').addEventListener('click', handleLogout);
+  }
+
+  function startDashboardOnce() {
+    if (dashboardStarted) return;
+    dashboardStarted = true;
     startClock();
-    initSync();
     loadPeople();
     loadFilter();
     loadEvents();
@@ -1643,6 +1753,7 @@
     bindNews();
     bindChat();
 
+    // Renderizar/actualizar datos
     renderPeople();
     renderAgenda();
     renderShopping();
@@ -1652,24 +1763,50 @@
     setSyncStatus();
     bindShoppingSync();
     bindChatSync();
+
     renderSourceBar();
     loadNewsForCurrentSource();
     fetchWeather();
 
-    // Reminder checker
     checkReminders();
     notificationCheckTimer = setInterval(() => {
       checkReminders();
-      // refresh reminder badges/time-sensitive labels
       renderReminders();
-      // refresh news relative time
       const source = getSource(currentSourceId);
       const cached = newsCache[source.id];
       if (cached) updateNewsMeta(source, cached.fetchedAt);
     }, 30000);
 
-    // Refresh weather every 30 minutes
     setInterval(fetchWeather, 30 * 60 * 1000);
+  }
+
+  // --------------------------------------------------
+  // Init
+  // --------------------------------------------------
+  function init() {
+    initSnow();
+    initSync();
+    bindAuthUI();
+
+    // Si Firebase Auth no está disponible, permitir uso local
+    if (!syncEnabled || !window.firebase || !firebase.auth) {
+      showApp();
+      startDashboardOnce();
+      const chip = document.getElementById('userChip');
+      if (chip) chip.style.display = 'none';
+      return;
+    }
+
+    firebase.auth().onAuthStateChanged((user) => {
+      currentUser = user;
+      if (user) {
+        updateUserChip();
+        showApp();
+        startDashboardOnce();
+      } else {
+        showAuth();
+      }
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
