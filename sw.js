@@ -1,4 +1,4 @@
-const CACHE_NAME = 'panel-casa-v1';
+const CACHE_NAME = 'panel-casa-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -25,11 +25,28 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Network-first for API/news requests, cache-first for app shell
-  const isAppShell = url.origin === self.location.origin;
-  if (!isAppShell) return;
+  const isCoreFile =
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.webmanifest') ||
+    url.pathname.endsWith('/');
 
+  if (isCoreFile) {
+    // Network-first for core files so config/app updates arrive
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        return response;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for icons/static assets
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request).then((response) => {
